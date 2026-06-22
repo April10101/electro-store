@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الإدارة السرية | تكنو ستور</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .login-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background:#0f172a; z-index:9999; display:flex; justify-content:center; align-items:center; }
+        .login-box { background: white; padding: 40px; border-radius: 12px; text-align: center; max-width: 40px0px; width: 90%; }
+        .login-box input { width:100%; padding:12px; margin: 15px 0; border:1px solid #ccc; border-radius:8px; text-align:center; font-size:18px; }
+    </style>
+</head>
+<body>
+
+    <div class="login-overlay" id="loginScreen">
+        <div class="login-box">
+            <h2><i class="fas fa-lock" style="color: #ff7a00;"></i> منطقة محظورة</h2>
+            <p>الرجاء إدخال كلمة مرور مدير المتجر للدخول</p>
+            <input type="password" id="adminPass" placeholder="كلمة المرور">
+            <button class="save-btn" onclick="checkPassword()">تسجيل الدخول</button>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-container">
+            <div class="logo"><i class="fas fa-user-shield"></i> لوحة تحكم <span>المدير</span></div>
+            <a href="index.html" style="color:white; text-decoration:none;"><i class="fas fa-eye"></i> عرض المتجر</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="admin-wrapper">
+            <div class="admin-card">
+                <h2><i class="fas fa-plus-circle"></i> إضافة منتج جديد للمتجر</h2>
+                <p class="subtitle">المنتجات المضافة هنا ستظهر فوراً في واجهة العملاء</p>
+                
+                <div class="form-grid">
+                    <div class="input-box">
+                        <label>اسم الجهاز</label>
+                        <input type="text" id="prod-name" placeholder="مثال: iPhone 15 Pro Max">
+                    </div>
+                    <div class="input-box">
+                        <label>السعر بالجنيه (ج.م)</label>
+                        <input type="number" id="prod-price" placeholder="مثال: 55000">
+                    </div>
+                    <div class="input-box">
+                        <label>رابط صورة المنتج</label>
+                        <input type="text" id="prod-img-url" placeholder="ضع رابط صورة من الإنترنت">
+                    </div>
+                    <div class="input-box">
+                        <label>أيقونة احتياطية</label>
+                        <select id="prod-icon">
+                            <option value="📱">📱 هاتف ذكي</option>
+                            <option value="💻">💻 لاب توب</option>
+                            <option value="🎧">🎧 سماعة رأس</option>
+                            <option value="⌚">⌚ ساعة ذكية</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="save-btn" onclick="addNewProduct()"><i class="fas fa-check"></i> نشر المنتج الآن</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // كلمة المرور الافتراضية الخاصة بك (يمكنك تغييرها لأي شيء تحبه)
+        const SECRET_PASSWORD = "admin123"; 
+
+        function checkPassword() {
+            const enteredPass = document.getElementById('adminPass').value;
+            if (enteredPass === SECRET_PASSWORD) {
+                document.getElementById('loginScreen').style.style.display = 'none'; // فتح اللوحة
+            } else {
+                alert('كلمة المرور خاطئة! غير مسموح لك بالدخول.');
+            }
+        }
+
+        function addNewProduct() {
+            const name = document.getElementById('prod-name').value;
+            const price = document.getElementById('prod-price').value;
+            const imgUrl = document.getElementById('prod-img-url').value;
+            const icon = document.getElementById('prod-icon').value;
+
+            if (!name || !price) { alert('يرجى ملء البيانات!'); return; }
+
+            let products = JSON.parse(localStorage.getItem('techno_products')) || [];
+            products.push({ name: name, price: Number(price), imgUrl: imgUrl, icon: icon });
+            localStorage.setItem('techno_products', JSON.stringify(products));
+
+            document.getElementById('prod-name').value = '';
+            document.getElementById('prod-price').value = '';
+            document.getElementById('prod-img-url').value = '';
+            alert('تم نشر المنتج بنجاح في المتجر أونلاين!');
+        }
+    </script>
+</body>
+</html>

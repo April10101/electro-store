@@ -3,66 +3,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>متجر الإلكترونيات الذكي</title>
+    <title>تكنو ستور | متجرك الإلكتروني الفخم</title>
+    <!-- استيراد خطوط احترافية وأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <div class="logo">إلكترو-ستور</div>
-        <nav>
-            <ul>
-                <li><a href="#" onclick="showSection('store')">الرئيسية</a></li>
-                <li><button class="btn-admin-toggle" onclick="showSection('admin')">لوحة التحكم ⚙️</button></li>
-            </ul>
-        </nav>
-        <div class="cart">
-            <span>السلة ( <strong id="cart-count">0</strong> )</span>
-        </div>
-    </header>
-
+     <!-- واجهة المتجر الرئيسية -->
     <div id="store-section">
-        <section class="hero">
-            <h1>أحدث الأجهزة الإلكترونية بين يديك</h1>
-            <p>تحكم بمتجرك وأضف منتجاتك بنفسك من لوحة التحكم بالرأس!</p>
+        <!-- بنر ترحيبي متحرك وفخم -->
+        <section class="hero-banner">
+            <div class="hero-content">
+                <span class="tag">عروض الصيف 2026</span>
+                <h1>عالم من التكنولوجيا المبتكرة</h1>
+                <p>اكتشف أقوى الأجهزة الإلكترونية بضمان حقيقي وأسعار لا تقبل المنافسة.</p>
+                <a href="#products-heading" class="cta-btn">تصفح المنتجات الآن <i class="fas fa-arrow-left"></i></a>
+            </div>
         </section>
 
-        <main>
-            <h2 class="section-title">المنتجات المعروضة</h2>
+        <!-- قسم المنتجات -->
+        <main class="container">
+            <h2 class="main-title" id="products-heading">أحدث الأجهزة المتاحة</h2>
             <div class="products-grid" id="products-container">
-                </div>
-        </main>
-    </div>
-
-    <div id="admin-section" style="display: none;">
-        <main>
-            <h2 class="section-title">إدارة المتجر (إضافة منتج جديد)</h2>
-            <div class="admin-form">
-                <div class="form-group">
-                    <label>اسم المنتج:</label>
-                    <input type="text" id="prod-name" placeholder="مثال: آيفون 15 برو">
-                </div>
-                <div class="form-group">
-                    <label>السعر (ج.م):</label>
-                    <input type="number" id="prod-price" placeholder="مثال: 45000">
-                </div>
-                <div class="form-group">
-                    <label>أيقونة أو رمز للمنتج:</label>
-                    <select id="prod-img">
-                        <option value="📱">📱 هاتف</option>
-                        <option value="💻">💻 حاسوب محمول</option>
-                        <option value="🎧">🎧 سماعة</option>
-                        <option value="⌚">⌚ ساعة ذكية</option>
-                        <option value="📺">📺 شاشة تلفزيون</option>
-                    </select>
-                </div>
-                <button class="btn-main" onclick="addNewProduct()">إضافة المنتج للمتجر فوراً ✨</button>
+                <!-- جافاسكريبت سيضع المنتجات هنا بشكل جمالي -->
             </div>
         </main>
     </div>
 
+    <!-- لوحة التحكم الاحترافية -->
+    <div id="admin-section" class="container" style="display: none;">
+        <div class="admin-wrapper">
+            <div class="admin-card">
+                <h2><i class="fas fa-plus-circle"></i> إضافة منتج جديد للمتجر</h2>
+                <p class="subtitle">الملء الفوري للمنتجات وتحديث العرض تلقائياً</p>
+                
+                <div class="form-grid">
+                    <div class="input-box">
+                        <label>اسم الجهاز</label>
+                        <input type="text" id="prod-name" placeholder="مثال: iPhone 15 Pro Max">
+                    </div>
+                    <div class="input-box">
+                        <label>السعر بالجنيه (ج.م)</label>
+                        <input type="number" id="prod-price" placeholder="مثال: 55000">
+                    </div>
+                    <div class="input-box">
+                        <label>رابط صورة المنتج (أو اختر أيقونة مؤقتة)</label>
+                        <input type="text" id="prod-img-url" placeholder="ضع رابط صورة من الإنترنت أو اتركها فارغة للأيقونة">
+                    </div>
+                    <div class="input-box">
+                        <label>أيقونة احتياطية (إذا لم تضع رابط صورة)</label>
+                        <select id="prod-icon">
+                            <option value="📱">📱 هاتف ذكي</option>
+                            <option value="💻">💻 لاب توب</option>
+                            <option value="🎧">🎧 سماعة رأس</option>
+                            <option value="⌚">⌚ ساعة ذكية</option>
+                            <option value="📺">📺 شاشة وتلفزيون</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="save-btn" onclick="addNewProduct()"><i class="fas fa-check"></i> نشر المنتج في المتجر فوراً</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- سلة المشتريات الجانبية السحرية -->
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h3><i class="fas fa-shopping-cart"></i> سلة المشتريات</h3>
+            <span class="close-cart" onclick="toggleCartView()">&times;</span>
+        </div>
+        <div class="cart-body" id="cart-items-container">
+            <!-- المنتجات المختارة تظهر هنا -->
+            <p class="empty-msg">السلة فارغة حالياً.. ابدأ بالتسوق!</p>
+        </div>
+        <div class="cart-footer">
+            <div class="total-price">
+                <span>الإجمالي:</span>
+                <span id="cart-total-price">0 ج.م</span>
+            </div>
+            <button class="checkout-btn" onclick="checkoutViaWhatsApp()"><i class="fab fa-whatsapp"></i> إتمام الشراء عبر واتساب</button>
+        </div>
+    </div>
+    <div class="cart-overlay" id="cart-overlay" onclick="toggleCartView()"></div>
+
+    <!-- تذييل فخم للموقع -->
     <footer>
-        <p>جميع الحقوق محفوظة © 2026 | متجر إلكترو-ستور الذكي</p>
+        <div class="footer-content">
+            <p>جميع الحقوق محفوظة © 2026 | تم التطوير بكل فخر لصالح متجر تكنو ستور</p>
+        </div>
     </footer>
 
     <script src="script.js"></script>

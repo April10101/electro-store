@@ -1,70 +1,164 @@
-// مصفوفة لتخزين المنتجات (تحمل البيانات تلقائياً من ذاكرة المتصفح لو وجدت)
-let products = JSON.parse(localStorage.getItem('my_products')) || [
-    { name: "حاسوب محمول ذكي", price: "12,500", img: "💻" },
-    { name: "هاتف ذكي Pro", price: "8,200", img: "📱" }
+// رقم هاتفك المحمول على واتساب لتلقي الطلبات عليه (اكتبه بالصيغة الدولية بدون أصفار أو علامة +)
+// مثال لمصر: 201012345678
+const MY_WHATSAPP_NUMBER = "201069640542"; 
+
+// تحميل المنتجات المخزنة أو تعيين منتجات افتراضية رائعة وجذابة
+let products = JSON.parse(localStorage.getItem('techno_products')) || [
+    { name: "iPhone 15 Pro Max - 256GB", price: 54000, imgUrl: "", icon: "📱" },
+    { name: "MacBook Pro M3 Chip", price: 78000, imgUrl: "", icon: "💻" },
+    { name: "سماعة AirPods Max اللاسلكية", price: 22000, imgUrl: "", icon: "🎧" }
 ];
 
-let cartCount = 0;
+let cart = [];
 
-// دالة لعرض واجهة المتجر أو لوحة التحكم
+// تبديل الأقسام (رئيسية / لوحة تحكم)
 function showSection(section) {
+    const storeSec = document.getElementById('store-section');
+    const adminSec = document.getElementById('admin-section');
+    const links = document.querySelectorAll('nav ul li a');
+
+    links.forEach(l => l.classList.remove('active'));
+
     if (section === 'store') {
-        document.getElementById('store-section').style.display = 'block';
-        document.getElementById('admin-section').style.display = 'none';
+        storeSec.style.display = 'block';
+        adminSec.style.display = 'none';
+        event.target.classList.add('active');
     } else {
-        document.getElementById('store-section').style.display = 'none';
-        document.getElementById('admin-section').style.display = 'block';
+        storeSec.style.display = 'none';
+        adminSec.style.display = 'block';
+        event.target.classList.add('active');
     }
 }
 
-// دالة لعرض المنتجات في الصفحة
-function displayProducts() {
+// عرض المنتجات في الصفحة
+function renderProducts() {
     const container = document.getElementById('products-container');
-    container.innerHTML = ''; // تنظيف المكان أولاً
+    container.innerHTML = '';
 
-    products.forEach((product) => {
+    products.forEach((product, index) => {
+        // تحديد هل نستخدم رابط صورة أم الأيقونة الافتراضية
+        let mediaHtml = product.imgUrl ? `<img src="${product.imgUrl}" alt="${product.name}">` : product.icon;
+
         container.innerHTML += `
             <div class="product-card">
-                <div class="product-img">${product.img}</div>
-                <h3>${product.name}</h3>
-                <p class="price">${product.price} ج.م</p>
-                <button class="btn-add" onclick="addToCart()">إضافة للسلة</button>
+                <div class="product-img-holder">
+                    ${mediaHtml}
+                </div>
+                <div class="product-details">
+                    <h3>${product.name}</h3>
+                    <div class="product-price">${product.price.toLocaleString()} ج.م</div>
+                    <button class="add-to-cart-btn" onclick="addToCart(${index})"><i class="fas fa-shopping-cart"></i> إضافة للسلة</button>
+                </div>
             </div>
         `;
     });
 }
 
-// دالة إضافة منتج جديد من لوحة التحكم
+// إضافة منتج جديد من لوحة التحكم
 function addNewProduct() {
     const name = document.getElementById('prod-name').value;
     const price = document.getElementById('prod-price').value;
-    const img = document.getElementById('prod-img').value;
+    const imgUrl = document.getElementById('prod-img-url').value;
+    const icon = document.getElementById('prod-icon').value;
 
-    if (name === '' || price === '') {
-        alert('من فضلك املأ اسم المنتج وسعره!');
+    if (!name || !price) {
+        alert('يرجى كتابة اسم الجهاز وتحديد سعره كشرط أساسي!');
         return;
     }
 
-    // إضافة المنتج الجديد للمصفوفة
-    products.push({ name: name, price: Number(price).toLocaleString(), img: img });
+    products.push({
+        name: name,
+        price: Number(price),
+        imgUrl: imgUrl,
+        icon: icon
+    });
 
-    // حفظ التعديلات في ذاكرة المتصفح
-    localStorage.setItem('my_products', JSON.stringify(products));
+    localStorage.setItem('techno_products', JSON.stringify(products));
 
-    // إعادة تفريغ الحقول وتحديث العرض
+    // تنظيف الحقول
     document.getElementById('prod-name').value = '';
     document.getElementById('prod-price').value = '';
-    
-    alert('تم إضافة منتجك الجديد بنجاح! يمكنك رؤيته في الرئيسية الآن.');
+    document.getElementById('prod-img-url').value = '';
+
+    alert('تم نشر جهازك الجديد بنجاح في المعرض!');
     showSection('store');
-    displayProducts();
+    renderProducts();
 }
 
-// دالة السلة
-function addToCart() {
-    cartCount++;
-    document.getElementById('cart-count').innerText = cartCount;
+// فتح وإغلاق السلة الجانبية
+function toggleCartView() {
+    document.getElementById('cart-sidebar').classList.toggle('open');
+    document.getElementById('cart-overlay').classList.toggle('open');
 }
 
-// تشغيل عرض المنتجات فور فتح الصفحة
-displayProducts();
+// إضافة منتج للسلة
+function addToCart(index) {
+    const selectedProd = products[index];
+    cart.push(selectedProd);
+    updateCartUI();
+}
+
+// حذف منتج من السلة
+function removeFromCart(cartIndex) {
+    cart.splice(cartIndex, 1);
+    updateCartUI();
+}
+
+// تحديث واجهة السلة والعدادات الحسابية
+function updateCartUI() {
+    document.getElementById('cart-count').innerText = cart.length;
+    
+    const container = document.getElementById('cart-items-container');
+    container.innerHTML = '';
+
+    if(cart.length === 0) {
+        container.innerHTML = '<p class="empty-msg">السلة فارغة حالياً.. ابدأ بالتسوق!</p>';
+        document.getElementById('cart-total-price').innerText = "0 ج.م";
+        return;
+    }
+
+    let total = 0;
+    cart.forEach((item, index) => {
+        total += item.price;
+        container.innerHTML += `
+            <div class="cart-item">
+                <div class="item-info">
+                    <h4>${item.name}</h4>
+                    <span>${item.price.toLocaleString()} ج.م</span>
+                </div>
+                <button class="remove-item-btn" onclick="removeFromCart(${index})"><i class="fas fa-trash-alt"></i></button>
+            </div>
+        `;
+    });
+
+    document.getElementById('cart-total-price').innerText = total.toLocaleString() + " ج.م";
+}
+
+// إرسال الطلب بشكل سحري واحترافي عبر الواتساب
+function checkoutViaWhatsApp() {
+    if (cart.length === 0) {
+        alert('سلتك فارغة، يرجى إضافة أجهزة لشرائها أولاً!');
+        return;
+    }
+
+    let message = "مرحباً *تكنو ستور*، أريد طلب الأجهزة التالية:\n\n";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        message += `${index + 1}) *${item.name}* - السعر: ${item.price.toLocaleString()} ج.م\n`;
+        total += item.price;
+    });
+
+    message += `\n💵 *الإجمالي الكلي:* ${total.toLocaleString()} ج.م\n`;
+    message += "يرجى التواصل معي لتأكيد الشحن والاستلام.";
+
+    // تشفير الرسالة لتناسب روابط الإنترنت
+    const encodedMessage = encodeURIComponent(message);
+    const whatsappUrl = `https://wa.me/${MY_WHATSAPP_NUMBER}?text=${encodedMessage}`;
+
+    // فتح المحادثة الفورية
+    window.open(whatsappUrl, '_blank');
+}
+
+// تشغيل النظام فور فتح الموقع
+renderProducts();
